@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>BioSort — Biomedical Waste Training Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1E1B; --panel:#15302A; --panel-2:#1B3A32; --paper:#F3F1E7;
+    --amber:#F2B705; --amber-dim:#8A6E10; --text:#F3F1E7; --muted:#8FA69E;
+    --good:#4FBE7E; --bad:#E15A4F; --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(circle at 15% 0%, #1B3A32 0%, transparent 45%),
+      radial-gradient(circle at 90% 10%, #16302B 0%, transparent 40%), var(--ink);
+    color:var(--text); font-family:'Inter',sans-serif; min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a{color:inherit;}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 34px;}
+  .logo{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;}
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:20px 0 46px;}
+  .hero-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--amber);text-transform:uppercase;margin-bottom:14px;}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.06;margin:0 0 18px;letter-spacing:-0.01em;}
+  .hero h1 span{color:var(--amber);}
+  .hero p{color:var(--muted);font-size:15px;line-height:1.65;max-width:520px;margin:0 0 26px;}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .btn-lg{background:var(--amber);color:#241d02;border:none;font-family:'IBM Plex Mono',monospace;
+    font-weight:700;font-size:13.5px;padding:14px 24px;border-radius:10px;cursor:pointer;letter-spacing:.02em;}
+  .btn-lg:active{transform:scale(.98);}
+  .btn-lg.ghost{background:transparent;border:1px solid var(--amber-dim);color:var(--amber);}
+  .hero-visual{background:var(--panel);border:1px solid #23473e;border-radius:18px;padding:22px;
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .pipe-step{background:var(--panel-2);border-radius:10px;padding:14px 10px;text-align:center;border:1px solid #24473d;}
+  .pipe-step .n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--amber);letter-spacing:.1em;}
+  .pipe-step .ic{font-size:26px;margin:6px 0 4px;}
+  .pipe-step .t{font-family:'Space Grotesk',sans-serif;font-size:12.5px;}
+
+  .intro-block{background:var(--panel);border:1px solid #23473e;border-radius:18px;padding:28px 30px;margin-bottom:24px;}
+  .intro-block h2{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0 0 12px;}
+  .intro-block p{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0 0 10px;}
+  .intro-block .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .chip{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--paper);background:var(--panel-2);
+    border:1px solid #2c5348;padding:6px 10px;border-radius:20px;}
+  .ref-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 8px;}
+  .ref-links a{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--amber);
+    text-decoration:none;padding:9px 2px;border-bottom:1px dashed #24473d;}
+  .ref-links a:last-child{border-bottom:none;}
+  .ref-links a span.src{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10.5px;}
+
+  .cat-table{background:var(--panel);border:1px solid #23473e;border-radius:18px;padding:24px 26px;margin-bottom:36px;}
+  .cat-table h2{font-family:'Space Grotesk',sans-serif;font-size:18px;margin:0 0 14px;}
+  .cat-row{display:flex;gap:14px;padding:12px 4px;border-bottom:1px solid #24473d;align-items:flex-start;}
+  .cat-row:last-child{border-bottom:none;}
+  .cat-swatch{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .cat-text b{display:block;font-size:13px;margin-bottom:2px;}
+  .cat-text .sub{font-size:11.5px;color:var(--muted);margin-bottom:3px;}
+  .cat-text .ex{font-size:11px;color:var(--amber-dim);font-family:'IBM Plex Mono',monospace;}
+
+  .section-title{font-family:'Space Grotesk',sans-serif;font-size:19px;margin:0 0 4px;}
+  .section-sub{color:var(--muted);font-size:12.5px;margin:0 0 18px;}
+
+  .overall-bar{background:var(--panel);border:1px solid #23473e;border-radius:14px;padding:16px 20px;margin-bottom:14px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .overall-bar .label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+  .overall-track{flex:1;min-width:160px;height:8px;background:#254a40;border-radius:5px;overflow:hidden;}
+  .overall-fill{height:100%;background:var(--amber);width:0%;transition:width .4s;}
+  .overall-num{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--paper);}
+
+  .badge-shelf{background:var(--panel);border:1px solid #23473e;border-radius:14px;padding:14px 18px;margin-bottom:22px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .badge-shelf .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+  .badge-pill{font-size:18px;background:var(--panel-2);border:1px solid #2c5348;border-radius:20px;padding:5px 10px;cursor:default;}
+  .badge-empty{color:var(--muted);font-size:11.5px;font-family:'IBM Plex Mono',monospace;}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:40px;}
+  .lcard{background:var(--panel);border:1px solid #23473e;border-radius:16px;padding:20px 18px;position:relative;
+    display:flex;flex-direction:column;gap:8px;}
+  .lcard .lcard-top{display:flex;align-items:center;justify-content:space-between;}
+  .lcard .licon{font-size:28px;}
+  .lcard .badge-done{font-family:'IBM Plex Mono',monospace;font-size:9.5px;background:rgba(79,190,126,.15);
+    color:var(--good);border:1px solid rgba(79,190,126,.35);padding:3px 8px;border-radius:12px;}
+  .lcard h3{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:2px 0 0;}
+  .lcard p{color:var(--muted);font-size:12px;line-height:1.5;margin:0;flex:1;}
+  .lcard .best{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber-dim);}
+  .diff-row{display:flex;gap:6px;margin-top:6px;}
+  .diff-btn{flex:1;background:var(--panel-2);border:1px solid #2c5348;color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;padding:9px 2px;border-radius:7px;cursor:pointer;text-align:center;}
+  .diff-btn:hover{border-color:var(--amber-dim);}
+  .diff-btn.hard{color:#E0A08A;}
+
+  .footer{color:var(--muted);font-size:11.5px;text-align:center;padding-top:20px;border-top:1px dashed #2c5348;}
+  .footer a{color:var(--amber);text-decoration:none;}
+
+  .frame{width:100%;max-width:640px;margin:0 auto;background:var(--panel);border:1px solid #23473e;border-radius:20px;
+    overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,0.6);position:relative;}
+  .hud{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px dashed #2c5348;}
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;}
+  .brand h1{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0;letter-spacing:-0.01em;}
+  .hud-right{display:flex;align-items:center;gap:12px;}
+  .stat{text-align:right;position:relative;}
+  .stat .label{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+  .stat .value{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;color:var(--paper);}
+  .lives{display:flex;gap:4px;font-size:16px;}
+  .lives.shake{animation:shakeLives .3s;}
+  @keyframes shakeLives{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  .life{filter:grayscale(0);transition:opacity .3s;}
+  .life.lost{opacity:.18;filter:grayscale(1);}
+  .icon-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--amber-dim);background:transparent;color:var(--amber);
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .icon-btn.active{background:var(--amber);color:#241d02;}
+  .icon-btn:active{transform:scale(.94);}
+  .cv-panel{position:absolute;bottom:14px;right:14px;width:150px;background:#000;border-radius:10px;overflow:hidden;
+    border:1px solid var(--amber-dim);z-index:15;display:none;}
+  .cv-panel.on{display:block;}
+  .cv-panel video, .cv-panel canvas{width:100%;display:block;position:absolute;top:0;left:0;transform:scaleX(-1);}
+  .cv-panel .cv-wrap{position:relative;width:150px;height:112px;}
+  .cv-zone-bar{display:flex;height:6px;}
+  .cv-zone-bar div{flex:1;background:rgba(255,255,255,.15);}
+  .cv-zone-bar div.hit{background:var(--amber);}
+  .cv-label{font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--paper);text-align:center;padding:3px 0;background:rgba(0,0,0,.6);}
+  .voice-indicator{display:none;align-items:center;gap:8px;justify-content:center;font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;color:var(--amber);padding:4px 20px 0;}
+  .voice-indicator.on{display:flex;}
+  .voice-dot{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:pulseDot 1.2s infinite;}
+  @keyframes pulseDot{0%,100%{opacity:.4;}50%{opacity:1;}}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(0);}15%{opacity:1;}100%{opacity:0;transform:translateY(-26px);}}
+  .score-flash{position:absolute;right:0;top:-2px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;
+    animation:floatUp .9s ease forwards;pointer-events:none;white-space:nowrap;}
+  .score-flash.pos{color:var(--good);} .score-flash.neg{color:var(--bad);} .score-flash.streak{color:var(--amber);}
+
+  .progress{display:flex;gap:5px;padding:10px 20px;flex-wrap:wrap;}
+  .dot{flex:1;min-width:8px;height:4px;border-radius:2px;background:#254a40;overflow:hidden;}
+  .dot.done{background:var(--amber);}
+  .dot.redo{background:#5b4a12;}
+  .dot.current .fill{display:block;height:100%;width:100%;background:var(--amber);transform-origin:left;}
+
+  .stage{position:relative;height:190px;margin:6px 20px 4px;border-radius:var(--radius);
+    background:repeating-linear-gradient(115deg, #1c3d34 0 18px, #1a372f 18px 36px);
+    border:1px solid #2c5348;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;}
+  .stage::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(15,30,27,.9), transparent 18%, transparent 82%, rgba(15,30,27,.9));pointer-events:none;}
+  .item-card{position:relative;z-index:2;width:118px;height:118px;background:var(--paper);border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:grab;
+    box-shadow:0 10px 30px -8px rgba(0,0,0,.55);user-select:none;touch-action:none;}
+  .item-card.dragging{cursor:grabbing;transition:none;box-shadow:0 20px 40px -10px rgba(0,0,0,.7);z-index:50;}
+  .item-card.selected{box-shadow:0 0 0 3px var(--amber), 0 10px 30px -8px rgba(0,0,0,.55);}
+  .item-card.redo-tag::after{content:"RETRY";position:absolute;top:-9px;right:-9px;background:var(--amber);color:#241d02;
+    font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px;}
+  .item-emoji{font-size:44px;line-height:1;}
+  .item-label{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#26433c;text-align:center;padding:0 8px;letter-spacing:.01em;}
+
+  .hint{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.04em;padding:2px 20px 0;}
+
+  .feedback{position:absolute;left:20px;right:20px;top:190px;transform:translateY(-14px);text-align:center;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:8px 12px;border-radius:8px;opacity:0;
+    pointer-events:none;transition:opacity .2s, transform .2s;z-index:5;line-height:1.4;}
+  .feedback.show{opacity:1;transform:translateY(0);}
+  .feedback.good{background:rgba(79,190,126,.14);color:var(--good);border:1px solid rgba(79,190,126,.3);}
+  .feedback.bad{background:rgba(225,90,79,.14);color:var(--bad);border:1px solid rgba(225,90,79,.3);}
+
+  .bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:24px 20px 22px;}
+  .bin{position:relative;border-radius:10px;text-align:center;border:2px solid transparent;transition:transform .15s, border-color .15s;cursor:pointer;}
+  .bin-name{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;margin-top:2px;}
+  .bin-sub{font-size:8.5px;margin-top:2px;font-family:'Inter',sans-serif;line-height:1.25;}
+  .bin.hover{transform:translateY(-4px) scale(1.04);border-color:rgba(242,183,5,.8);}
+  .bin.cylindrical{padding:2px 2px 8px;}
+  .bin-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));}
+  .bin.cylindrical .bin-name{color:var(--paper);}
+  .bin.cylindrical .bin-sub{color:var(--muted);}
+  .bin.station{background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.18)), var(--panel-2);
+    border:1px solid color-mix(in srgb, var(--station-color) 45%, transparent);padding:16px 4px 12px;}
+  .station-icon{font-size:32px;margin-bottom:4px;filter:drop-shadow(0 0 8px var(--station-color));}
+  .bin.station .bin-name{color:var(--station-color);}
+  .bin.station .bin-sub{color:var(--muted);}
+
+  .overlay{position:absolute;inset:0;background:rgba(10,20,18,.96);display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:10px;text-align:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;overflow-y:auto;}
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .overlay .grade{font-family:'Space Grotesk',sans-serif;font-size:44px;color:var(--amber);}
+  .overlay h2{font-family:'Space Grotesk',sans-serif;margin:0;font-size:21px;}
+  .overlay p{color:var(--muted);font-size:12.5px;max-width:380px;line-height:1.5;margin:0;}
+  .overlay .score-line{font-family:'IBM Plex Mono',monospace;color:var(--paper);font-size:13px;margin-top:2px;}
+  .new-badge{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--amber);background:rgba(242,183,5,.1);
+    border:1px solid rgba(242,183,5,.3);padding:6px 12px;border-radius:20px;}
+  .overlay-actions{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center;}
+  .btn{background:var(--amber);color:#241d02;border:none;font-family:'IBM Plex Mono',monospace;font-weight:600;
+    font-size:12.5px;padding:11px 18px;border-radius:8px;cursor:pointer;letter-spacing:.02em;}
+  .btn:active{transform:scale(.97);}
+  .btn-ghost{background:transparent;border:1px solid var(--amber-dim);color:var(--amber);}
+  .teaser{margin-top:12px;font-size:11px;color:var(--amber-dim);border-top:1px dashed #3a5a4f;padding-top:12px;max-width:380px;}
+
+  .modal-backdrop{position:absolute;inset:0;background:rgba(6,14,12,.92);display:flex;align-items:center;justify-content:center;
+    padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;}
+  .modal-backdrop.show{opacity:1;pointer-events:auto;}
+  .modal{background:var(--panel-2);border:1px solid #2c5348;border-radius:16px;padding:20px;width:100%;max-height:86%;overflow-y:auto;}
+  .modal h3{font-family:'Space Grotesk',sans-serif;margin:0 0 4px;font-size:18px;}
+  .modal .modal-sub{font-size:11.5px;color:var(--muted);margin-bottom:14px;}
+  .chart-row{display:flex;align-items:flex-start;gap:12px;padding:10px 8px;border-bottom:1px solid #24473d;}
+  .chart-row:last-child{border-bottom:none;}
+  .chart-swatch{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .chart-text b{display:block;font-size:12.5px;}
+  .chart-text span{font-size:11px;color:var(--muted);}
+  .chart-detail{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+  .miss-row{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border-bottom:1px solid #24473d;}
+  .miss-row:last-child{border-bottom:none;}
+  .miss-emoji{font-size:22px;}
+  .miss-text b{display:block;font-size:12.5px;}
+  .miss-text .wrong{color:var(--bad);font-size:11px;}
+  .miss-text .right{color:var(--good);font-size:11px;}
+  .miss-text .why{color:var(--muted);font-size:11px;margin-top:2px;}
+  .modal .btn{margin-top:16px;width:100%;}
+  .empty-note{color:var(--muted);font-size:12px;text-align:center;padding:20px 0;}
+
+  @media (max-width:760px){ .hero{grid-template-columns:1fr;} .hero h1{font-size:34px;} }
+  @media (max-width:420px){ .item-card{width:100px;height:100px;} .item-emoji{font-size:36px;} .bin-sub{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="view active" id="view-landing">
+    <div class="nav"><div class="logo"><span class="dot"></span>BioSort</div></div>
+
+    <div class="hero">
+      <div>
+        <div class="hero-eyebrow">Biomedical Waste Training Simulator</div>
+        <h1>Learn the waste pipeline by <span>running it yourself.</span></h1>
+        <p>Every item a hospital discards has to move through four checkpoints — where it's generated, how it's colour-coded, how it's treated, and where it finally ends up. Get any one wrong in real life and it's a contamination or compliance risk. Here, it's a level.</p>
+        <div class="cta-row">
+          <button class="btn-lg" id="btnEnter">Enter Training →</button>
+          <button class="btn-lg ghost" id="btnSkipIntro">Skip to Dashboard</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="pipe-step"><div class="n">01</div><div class="ic">🏥</div><div class="t">Source</div></div>
+        <div class="pipe-step"><div class="n">02</div><div class="ic">🗑️</div><div class="t">Segregation</div></div>
+        <div class="pipe-step"><div class="n">03</div><div class="ic">⚙️</div><div class="t">Treatment</div></div>
+        <div class="pipe-step"><div class="n">04</div><div class="ic">🚛</div><div class="t">Disposal</div></div>
+      </div>
+    </div>
+
+    <div class="intro-block">
+      <h2>What is biomedical waste management?</h2>
+      <p>Biomedical waste is anything generated during patient care, diagnosis, or research that could be infectious, hazardous, or otherwise unsafe if handled like ordinary trash — used needles, tissue, contaminated tubing, expired drugs, broken glassware. Mishandling it risks needle-stick injuries, disease transmission, and environmental contamination.</p>
+      <p>Regulations such as India's Bio-Medical Waste Management Rules (2016, amended 2019) define a four-stage pipeline: waste is generated at a <b>source</b> (ward, OT, lab, pharmacy), <b>segregated</b> at the point of generation using colour-coded bins, <b>treated</b> using a method matched to its category (autoclaving, incineration, shredding, disinfection), and finally <b>disposed of</b> through the correct route. This simulator walks through all four stages as separate levels.</p>
+      <p>Globally, the World Health Organization estimates that roughly 85% of all healthcare waste is general, non-hazardous material comparable to household trash — it's the remaining 15%, the infectious, chemical, and sharps fraction, where a single segregation mistake can turn into a real injury or contamination event. That's the slice this game is built around.</p>
+      <div class="chips">
+        <span class="chip">Yellow · Red · White · Blue coding</span>
+        <span class="chip">Autoclave · Incinerate · Shred · Recycle</span>
+        <span class="chip">Source-to-disposal pipeline</span>
+      </div>
+      <div class="ref-title">Learn more</div>
+      <div class="ref-links">
+        <a href="https://cpcb.nic.in/bio-medical-waste/" target="_blank">CPCB — Bio-Medical Waste Rules, 2016 overview <span class="src">cpcb.nic.in</span></a>
+        <a href="https://clip.cpcb.gov.in/index.php/rule/bio-medical-waste-management-rules-2016/" target="_blank">Full text of the BMW Rules, 2016 (as amended) <span class="src">clip.cpcb.gov.in</span></a>
+        <a href="https://www.who.int/news-room/fact-sheets/detail/health-care-waste" target="_blank">WHO fact sheet — Health-care waste <span class="src">who.int</span></a>
+        <a href="https://www.who.int/publications/b/31319" target="_blank">WHO handbook — Safe Management of Wastes from Health-care Activities <span class="src">who.int</span></a>
+      </div>
+    </div>
+
+    <div class="cat-table" id="catTable"></div>
+  </div>
+
+  <div class="view" id="view-dashboard">
+    <div class="nav">
+      <div class="logo"><span class="dot"></span>BioSort</div>
+      <button class="btn-lg ghost" id="btnBackLanding" style="padding:8px 14px;">← About</button>
+    </div>
+
+    <div class="overall-bar">
+      <div class="label">Session progress</div>
+      <div class="overall-track"><div class="overall-fill" id="overallFill"></div></div>
+      <div class="overall-num" id="overallNum">0 / 4 levels · score 0</div>
+    </div>
+
+    <div class="badge-shelf" id="badgeShelf"></div>
+
+    <div class="section-title">Choose a level</div>
+    <div class="section-sub">Pick a difficulty — Easy has fewer, clear-cut items and more time; Hard adds trickier edge cases and less room for error.</div>
+    <div class="cards" id="levelCards"></div>
+
+    <div class="footer">
+      BioSort v2 — a biomedical waste segregation training simulator.<br>
+      Built by Dhakshatha M K · <a href="https://github.com/DhakshathaMylsamy" target="_blank">GitHub</a>
+    </div>
+  </div>
+
+  <div class="view" id="view-game">
+    <div class="frame">
+      <div class="hud">
+        <div class="brand">
+          <span class="tag" id="stageTag">Level 02 · Segregation</span>
+          <h1 id="stageTitle">Colour-Code Sort</h1>
+        </div>
+        <div class="hud-right">
+          <button class="icon-btn" id="homeBtn" title="Back to dashboard">⌂</button>
+          <button class="icon-btn" id="gestureBtn" title="Gesture control">🖐</button>
+          <button class="icon-btn" id="voiceBtn" title="Voice control">🎙</button>
+          <button class="icon-btn" id="cheatBtn" title="Reference chart">?</button>
+          <div class="stat"><div class="label">Score</div><div class="value" id="scoreVal">0</div></div>
+          <div class="lives" id="lives"></div>
+        </div>
+      </div>
+      <div class="progress" id="progress"></div>
+      <div class="stage" id="stage"></div>
+      <div class="cv-panel" id="cvPanel">
+        <div class="cv-wrap">
+          <video id="cvVideo" autoplay playsinline muted></video>
+          <canvas id="cvCanvas"></canvas>
+        </div>
+        <div class="cv-zone-bar" id="cvZoneBar"><div></div><div></div><div></div><div></div></div>
+        <div class="cv-label" id="cvLabel">point at a target</div>
+      </div>
+      <div class="hint">Drag the item onto a target — or tap it, then tap a target</div>
+      <div class="voice-indicator" id="voiceIndicator"><span class="voice-dot"></span><span id="voiceTranscript">Listening — say a target name</span></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="bins" id="bins"></div>
+      <div class="overlay" id="overlay">
+        <div class="grade" id="gradeVal">—</div>
+        <h2 id="overlayTitle">Shift complete</h2>
+        <div class="score-line" id="overlaySub"></div>
+        <p id="overlayText"></p>
+        <div id="badgeAnnounce"></div>
+        <div class="overlay-actions" id="overlayActions"></div>
+        <div class="teaser" id="overlayTeaser"></div>
+      </div>
+      <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBody"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BIN_INFO = {
+  yellow: { name:"Yellow", sub:"Anatomical · soiled · chemical", main:"#F4C430", dark:"#B98F14", icon:"☣", iconColor:"#3c2f00",
+    examples:"human tissue, soiled dressings, expired medicines, chemical waste",
+    detail:"Anything that must be fully destroyed, not reused — human tissue, soiled dressings, expired medicines, and chemical waste all end up here because none of it is safe to recover." },
+  red:    { name:"Red",    sub:"Contaminated recyclables",       main:"#D93A3A", dark:"#9E2828", icon:"☣", iconColor:"#FBEAEA",
+    examples:"gloves, IV tubing, catheters, urine bags",
+    detail:"Contaminated plastics that are still worth recovering — gloves, IV tubing, catheters, and urine bags go through disinfection first, then get reprocessed instead of destroyed." },
+  white:  { name:"White",  sub:"Sharps",                          main:"#ECEAE0", dark:"#B9B6A6", icon:"⚠", iconColor:"#2a2a24",
+    examples:"needles, syringes with needles, scalpel blades",
+    detail:"Anything sharp enough to puncture skin or a bag — needles, syringes with the needle still attached, and scalpel blades all need a rigid, puncture-proof container." },
+  blue:   { name:"Blue",   sub:"Glass · metal implants",          main:"#3277A6", dark:"#204D6C", icon:"♻", iconColor:"#EAF3F8",
+    examples:"broken glass, vials, metal implants",
+    detail:"Sorted by material, not by what touched it — broken glass, vials, and metal implants are inert and non-combustible, so they're disinfected and recycled rather than incinerated." },
+};
+const TREATMENT_INFO = {
+  incinerator: { name:"Incinerator",        sub:"High-temp burn — yellow waste", icon:"🔥", color:"#E0603F",
+    detail:"Burns waste at roughly 800–1200°C, which destroys pathogens and organic material completely — nothing recoverable is left behind." },
+  autoclave:   { name:"Autoclave",           sub:"Steam sterilize — red waste",    icon:"♨️", color:"#3FB68A",
+    detail:"Steam under pressure at around 121–134°C sterilizes without the extreme heat that would melt or warp plastic and rubber." },
+  shred:       { name:"Shred & Encapsulate", sub:"Destroy sharps — white waste",   icon:"✂️", color:"#9AA6B2",
+    detail:"Physically destroys the sharp's shape after sterilization, then encapsulates it — so it can never be reused or cause an injury, even by accident." },
+  recycle:     { name:"Disinfect & Recycle", sub:"Glass & metal — blue waste",     icon:"♻️", color:"#4C93C4",
+    detail:"Chemical or thermal disinfection followed by standard recycling — since the material is inert, there's no need to destroy it, only decontaminate it." },
+};
+const TREATMENT_REASON = {
+  incinerator: "burning at very high temperature is the only reliable way to fully destroy tissue and soiled organic material",
+  autoclave: "steam under pressure sterilizes it without destroying the plastic or rubber, so the material can still be recycled afterward",
+  shred: "sharps have to be physically destroyed beyond any possibility of reuse before they're safe to discard — shredding and encapsulation do that",
+  recycle: "glass and metal aren't organic, so disinfecting and recycling them is safer and less wasteful than incinerating them",
+};
+const DISPOSAL_INFO = {
+  ash_disposal: { name:"Ash Disposal", sub:"Incinerator ash → municipal/ash pit", icon:"🌋", color:"#C0522E",
+    detail:"Ash is inert but still needs a controlled resting place — dumped on open land it could still contaminate soil and groundwater over time." },
+  cbwtf: { name:"CBWTF Transport", sub:"Off-site common treatment facility", icon:"🚛", color:"#3B8F73",
+    detail:"A licensed Common Biomedical Waste Treatment Facility logs, tracks, and finishes processing the load — autoclaving alone isn't the end of the chain." },
+  secure_landfill: { name:"Secure Landfill", sub:"Shredded, encapsulated sharps", icon:"🪨", color:"#7C8791",
+    detail:"Encapsulated in cement or plastic before burial in a licensed site, so nothing can leach out or ever be recovered and reused." },
+  recycler: { name:"Recycler Handoff", sub:"Disinfected glass & metal → vendor", icon:"♻️", color:"#3E7EA8",
+    detail:"Once disinfection is verified, this is handed to a certified recycling vendor exactly like any other recyclable material." },
+};
+const DISPOSAL_REASON = {
+  ash_disposal: "incineration leaves behind ash that still needs a controlled resting place, away from groundwater and open land",
+  cbwtf: "autoclaved waste still has to be shredded and tracked through a licensed common facility before it's treated as ordinary waste",
+  secure_landfill: "shredded sharps residue is destroyed but not necessarily inert, so it's encapsulated and buried in a controlled, licensed site rather than open ground",
+  recycler: "once disinfected, glass and metal are just ordinary recyclable material — there's no reason to treat them as hazardous any further",
+};
+const BIN_TO_TREATMENT = { yellow:"incinerator", red:"autoclave", white:"shred", blue:"recycle" };
+const TREATMENT_TO_DISPOSAL = { incinerator:"ash_disposal", autoclave:"cbwtf", shred:"secure_landfill", recycle:"recycler" };
+const STAGE_INFO_MAP = { source:{}, segregation:BIN_INFO, treatment:TREATMENT_INFO, disposal:DISPOSAL_INFO };
+
+const SOURCE_INFO = {
+  ot: { name:"Operation Theatre", sub:"Surgical procedures", icon:"🔪", color:"#B0473C",
+    detail:"Surgeries, biopsies, and deliveries generate anatomical waste, sharps, and soiled dressings." },
+  ward: { name:"General Ward", sub:"Patient care areas", icon:"🛏️", color:"#3E7CB1",
+    detail:"Injections, wound care, and IV lines generate most of the sharps and contaminated plastics." },
+  lab: { name:"Pathology Lab", sub:"Diagnostics & testing", icon:"🔬", color:"#4C8C6B",
+    detail:"Blood draws, cultures, and reagents generate glassware and chemical waste." },
+  pharmacy: { name:"Pharmacy", sub:"Medicine storage & dispensing", icon:"💊", color:"#A6752E",
+    detail:"Expired stock and unused doses generate most of the pharmaceutical (yellow) waste." },
+};
+STAGE_INFO_MAP.source = SOURCE_INFO;
+
+const STAGE_KEYS = {
+  source:["ot","ward","lab","pharmacy"],
+  segregation:["yellow","red","white","blue"],
+  treatment:["incinerator","autoclave","shred","recycle"],
+  disposal:["ash_disposal","cbwtf","secure_landfill","recycler"],
+};
+const STAGE_ORDER = ["source","segregation","treatment","disposal"];
+const STAGE_META = {
+  source:{tag:"Source", title:"Trace the Source", icon:"🏥", blurb:"Identify which hospital area generates each waste item."},
+  segregation:{tag:"Segregation", title:"Colour-Code Sort", icon:"🗑️", blurb:"Sort each item into the correct colour-coded bin."},
+  treatment:{tag:"Treatment", title:"Treatment Match", icon:"⚙️", blurb:"Route each category to its correct treatment process."},
+  disposal:{tag:"Disposal", title:"Final Disposal", icon:"🚛", blurb:"Send treated waste to its final disposal route."},
+};
+
+const DIFF_RANK = { easy:1, medium:2, hard:3 };
+const ROUND_SIZE = { easy:8, medium:12, hard:14 };
+const TIME_LIMIT_MAP = { easy:8000, medium:6000, hard:4500 };
+const LIVES_MAP = { easy:4, medium:3, hard:2 };
+const SCORE_MAP = { easy:5, medium:10, hard:15 };
+const PEEK_PENALTY = { easy:3, medium:5, hard:8 };
+const STREAK_BONUS = 5;
+
+const ITEMS = [
+  {emoji:"💉", label:"Used syringe with needle", bin:"white", source:"ward", difficulty:"easy",
+   why:"Needles cause puncture injuries and can transmit bloodborne infections to handlers — they need a rigid, puncture-proof container so they can't pierce through during collection. That's why sharps get the white bin instead of a soft bag."},
+  {emoji:"🔪", label:"Scalpel blade", bin:"white", source:"ot", difficulty:"easy",
+   why:"A blade this sharp can cut straight through a plastic bag — it needs a puncture-resistant container so handlers further down the line aren't exposed to an edge they can't see coming."},
+  {emoji:"🧪", label:"Broken glass vial", bin:"blue", source:"lab", difficulty:"easy",
+   why:"Glass is recyclable once disinfected — keeping it separate from soiled or sharp waste means the material can actually be reprocessed instead of destroyed by incineration."},
+  {emoji:"⚙️", label:"Metallic implant", bin:"blue", source:"ot", difficulty:"medium",
+   why:"Metal is inert and non-combustible — incinerating it wastes energy and can damage equipment, so it's disinfected and recycled instead, alongside glass."},
+  {emoji:"🩹", label:"Blood-soaked dressing", bin:"yellow", source:"ot", difficulty:"easy",
+   why:"Soaked in blood, this dressing is a direct infection risk if it just sits in an open bag — it needs to go somewhere it'll be fully destroyed by heat, not recycled or reused."},
+  {emoji:"💊", label:"Expired medicine strip", bin:"yellow", source:"pharmacy", difficulty:"easy",
+   why:"Expired or discarded pharmaceuticals can still be chemically active or toxic — burning them at high temperature is the safest way to break them down completely."},
+  {emoji:"🫁", label:"Anatomical waste", bin:"yellow", source:"ot", difficulty:"easy",
+   why:"Human tissue carries the same infection risk as other biological material and has to be destroyed completely, not processed for reuse — incineration or deep burial handles this category."},
+  {emoji:"⚗️", label:"Chemical waste bottle", bin:"yellow", source:"lab", difficulty:"medium",
+   why:"Leftover lab or disinfectant chemicals can react dangerously with other waste streams — they're kept in the same high-temperature destruction category rather than mixed with recyclables."},
+  {emoji:"🧤", label:"Used surgical gloves", bin:"red", source:"ward", difficulty:"easy",
+   why:"Gloves are plastic and can be decontaminated and reprocessed — but they've touched a patient, so they need disinfection first. That combination is exactly what this category is for."},
+  {emoji:"🧴", label:"Urine collection bag", bin:"red", source:"ward", difficulty:"medium",
+   why:"Bodily fluids make this contaminated, but the plastic itself is recoverable once disinfected — contaminated-but-reusable is exactly what defines this category."},
+  {emoji:"🌡️", label:"Broken glass thermometer", bin:"blue", source:"ward", difficulty:"medium",
+   why:"It's glass first and foremost — even broken, the material itself decides where it goes, not what it was measuring."},
+  {emoji:"🔌", label:"IV catheter tubing", bin:"red", source:"ward", difficulty:"medium",
+   why:"Soft plastic tubing that's touched a patient but carries no needle — contaminated, but the material can still be reclaimed after disinfection."},
+  {emoji:"🩸", label:"IV cannula (needle already removed)", bin:"red", source:"ward", difficulty:"hard",
+   why:"Once the needle's gone, what's left is soft contaminated plastic with no puncture risk — that's exactly why it no longer needs the rigid sharps container a needle would require."},
+  {emoji:"👶", label:"Placental / delivery tissue", bin:"yellow", source:"ward", difficulty:"easy",
+   why:"Anatomical waste like this needs complete destruction, the same as any other human tissue — it can't be processed or reused, only incinerated or deep-buried."},
+  {emoji:"🩺", label:"Used dialysis tubing", bin:"red", source:"ward", difficulty:"medium",
+   why:"Long plastic tubing that's carried blood — contaminated, but still a recoverable plastic once it's been disinfected."},
+  {emoji:"🥼", label:"PPE soiled with blood (gown/mask)", bin:"yellow", source:"ot", difficulty:"medium",
+   why:"Fabric soaked in blood or body fluid is exactly the kind of soiled waste this category exists for — it's incinerated, not laundered or reused."},
+  {emoji:"🍼", label:"Empty IV fluid bottle (no blood contact)", bin:"red", source:"ward", difficulty:"medium",
+   why:"Plastic that's touched a patient's IV line but never carried blood is still contaminated waste by definition — it goes through disinfection before it can be recycled."},
+  {emoji:"🧫", label:"Blood vacutainer tube (glass, dried residue)", bin:"blue", source:"lab", difficulty:"hard",
+   why:"It's still fundamentally glass — the categorization here is by material, not by what's inside it. Once disinfected, the glass itself is recyclable, same as any other glassware."},
+  {emoji:"🔧", label:"Syringe barrel only (needle removed)", bin:"red", source:"ward", difficulty:"hard",
+   why:"Without the needle, there's no puncture risk left — it's just contaminated plastic now, which is exactly why it belongs in a different bin than a syringe with the needle still attached."},
+  {emoji:"😷", label:"Used oxygen mask tubing", bin:"red", source:"ward", difficulty:"medium",
+   why:"Soft plastic that's had patient contact but carries no blood or sharps — contaminated, but recoverable after disinfection, same logic as any other used tubing."},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const BADGES = {
+  perfect:{ name:"Perfect Run", icon:"🎯", desc:"Finish a level with zero mistakes" },
+  speedster:{ name:"Speed Sorter", icon:"⚡", desc:"Finish a level in well under the average time" },
+  hardmode:{ name:"Hard Mode Hero", icon:"🔥", desc:"Complete any level on Hard difficulty" },
+  fullcycle:{ name:"Full Cycle", icon:"🏅", desc:"Complete all 4 levels in one session" },
+};
+
+let currentStage='source';
+let currentDifficulty='medium';
+let deck, idx, totalScore=0, stageCorrect=0, lives, timerRAF, locked;
+let remainingMs=0, TIME_LIMIT=6500, lastFrame=0, timerPaused=false;
+let stageResults={};
+let missedMap=new Map();
+let selectedCard=null, selectedItem=null;
+let completed = {source:false, segregation:false, treatment:false, disposal:false};
+let bestPct = {source:0, segregation:0, treatment:0, disposal:0};
+let earnedBadges = new Set();
+let stageMissCount = 0;
+let currentStreak = 0;
+let roundStartTime = 0;
+
+const stage = document.getElementById('stage');
+const feedbackEl = document.getElementById('feedback');
+const scoreVal = document.getElementById('scoreVal');
+const livesEl = document.getElementById('lives');
+const progressEl = document.getElementById('progress');
+const overlay = document.getElementById('overlay');
+const binsContainer = document.getElementById('bins');
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalBody = document.getElementById('modalBody');
+
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+document.getElementById('btnEnter').addEventListener('click', ()=>{ renderDashboard(); showView('dashboard'); });
+document.getElementById('btnSkipIntro').addEventListener('click', ()=>{ renderDashboard(); showView('dashboard'); });
+document.getElementById('btnBackLanding').addEventListener('click', ()=> showView('landing'));
+document.getElementById('homeBtn').addEventListener('click', ()=>{
+  cancelAnimationFrame(timerRAF);
+  if(gestureOn) toggleGesture();
+  if(voiceOn) toggleVoice();
+  renderDashboard(); showView('dashboard');
+});
+
+function renderCatTable(){
+  const rows = STAGE_KEYS.segregation.map(k=>{
+    const b = BIN_INFO[k];
+    return `<div class="cat-row"><div class="cat-swatch" style="background:${b.main};color:${b.iconColor}">${b.icon}</div>
+      <div class="cat-text"><b>${b.name} bin — ${b.sub}</b><div class="ex">e.g. ${b.examples}</div></div></div>`;
+  }).join('');
+  document.getElementById('catTable').innerHTML = `<h2>Waste categories at a glance</h2>${rows}`;
+}
+renderCatTable();
+
+function renderDashboard(){
+  const cardsEl = document.getElementById('levelCards');
+  cardsEl.innerHTML = STAGE_ORDER.map(key=>{
+    const m = STAGE_META[key];
+    const done = completed[key];
+    return `<div class="lcard">
+      <div class="lcard-top"><div class="licon">${m.icon}</div>${done?'<div class="badge-done">✓ done</div>':''}</div>
+      <h3>${m.title}</h3>
+      <p>${m.blurb}</p>
+      ${done ? `<div class="best">Best: ${bestPct[key]}% accuracy</div>` : ''}
+      <div class="diff-row">
+        <button class="diff-btn" data-stage="${key}" data-diff="easy">Easy</button>
+        <button class="diff-btn" data-stage="${key}" data-diff="medium">Medium</button>
+        <button class="diff-btn hard" data-stage="${key}" data-diff="hard">Hard</button>
+      </div>
+    </div>`;
+  }).join('');
+  cardsEl.querySelectorAll('.diff-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ showView('game'); startStage(btn.dataset.stage, btn.dataset.diff); });
+  });
+  const doneCount = Object.values(completed).filter(Boolean).length;
+  document.getElementById('overallFill').style.width = (doneCount/4*100)+'%';
+  document.getElementById('overallNum').textContent = `${doneCount} / 4 levels · score ${totalScore}`;
+
+  const shelf = document.getElementById('badgeShelf');
+  if(earnedBadges.size===0){
+    shelf.innerHTML = `<span class="label">Badges</span><span class="badge-empty">None yet — play a level to start earning them.</span>`;
+  } else {
+    shelf.innerHTML = `<span class="label">Badges</span>` + [...earnedBadges].map(b=>{
+      const info = BADGES[b];
+      return `<span class="badge-pill" title="${info.name}: ${info.desc}">${info.icon}</span>`;
+    }).join('');
+  }
+}
+
+function clearSelection(){ if(selectedCard) selectedCard.classList.remove('selected'); selectedCard=null; selectedItem=null; }
+function getBinEls(){ return binsContainer.querySelectorAll('.bin'); }
+function targetName(stageKey, key){ if(!key) return null; return STAGE_INFO_MAP[stageKey][key].name; }
+
+function flashScore(delta, extraClass){
+  const el = document.createElement('span');
+  el.className = 'score-flash ' + (extraClass || (delta>=0?'pos':'neg'));
+  el.textContent = (delta>0?'+':'') + delta;
+  scoreVal.parentElement.appendChild(el);
+  setTimeout(()=>el.remove(), 900);
+}
+function shakeLives(){ livesEl.classList.remove('shake'); void livesEl.offsetWidth; livesEl.classList.add('shake'); }
+function renderLives(){
+  livesEl.innerHTML = '<span class="life">♥</span>'.repeat(LIVES_MAP[currentDifficulty]);
+}
+
+function buildDeck(stageKey, difficulty){
+  const rank = DIFF_RANK[difficulty];
+  let pool = ITEMS.filter(it => DIFF_RANK[it.difficulty] <= rank);
+  pool = shuffle([...pool]).slice(0, Math.min(ROUND_SIZE[difficulty], pool.length));
+  return shuffle(pool.map(it=>{
+    if(stageKey==='source'){
+      const s = SOURCE_INFO[it.source];
+      return {emoji:it.emoji, label:it.label, target: it.source,
+        why:`${it.label} is typically generated in the ${s.name} — ${s.sub}.`};
+    }
+    if(stageKey==='segregation'){
+      return {emoji:it.emoji, label:it.label, target: it.bin, why: it.why};
+    }
+    if(stageKey==='treatment'){
+      const target = BIN_TO_TREATMENT[it.bin]; const t = TREATMENT_INFO[target];
+      return {emoji:it.emoji, label:it.label, target,
+        why:`${it.label} is ${BIN_INFO[it.bin].name.toLowerCase()}-category waste — it goes to ${t.name} because ${TREATMENT_REASON[target]}.`};
+    }
+    const treatKey = BIN_TO_TREATMENT[it.bin]; const target = TREATMENT_TO_DISPOSAL[treatKey]; const d = DISPOSAL_INFO[target];
+    return {emoji:it.emoji, label:it.label, target,
+      why:`After ${TREATMENT_INFO[treatKey].name}, this reaches ${d.name} — ${DISPOSAL_REASON[target]}.`};
+  }));
+}
+
+function binMarkup(key){
+  const b = BIN_INFO[key];
+  return `<div class="bin cylindrical" data-target="${key}">
+    <svg viewBox="0 0 100 130" class="bin-svg">
+      <ellipse cx="50" cy="107" rx="38" ry="9" fill="${b.dark}"/>
+      <rect x="12" y="20" width="76" height="88" rx="10" fill="${b.main}"/>
+      <ellipse cx="50" cy="20" rx="38" ry="9" fill="${b.main}"/>
+      <ellipse cx="50" cy="12" rx="40" ry="9" fill="${b.dark}"/>
+      <rect x="10" y="7" width="80" height="8" rx="4" fill="${b.dark}"/>
+      <text x="50" y="72" font-size="32" text-anchor="middle" fill="${b.iconColor}">${b.icon}</text>
+    </svg>
+    <div class="bin-name">${b.name}</div><div class="bin-sub">${b.sub}</div>
+  </div>`;
+}
+function cardMarkup(stageKey, key){
+  const info = STAGE_INFO_MAP[stageKey][key];
+  return `<div class="bin station" data-target="${key}" style="--station-color:${info.color}">
+    <div class="station-icon">${info.icon}</div>
+    <div class="bin-name">${info.name}</div><div class="bin-sub">${info.sub}</div>
+  </div>`;
+}
+function renderTargets(stageKey){
+  const keys = STAGE_KEYS[stageKey];
+  binsContainer.innerHTML = keys.map(k => stageKey==='segregation' ? binMarkup(k) : cardMarkup(stageKey,k)).join('');
+}
+function updateStageHeader(stageKey){
+  document.getElementById('stageTag').textContent = `Level · ${STAGE_META[stageKey].tag} · ${currentDifficulty[0].toUpperCase()+currentDifficulty.slice(1)}`;
+  document.getElementById('stageTitle').textContent = STAGE_META[stageKey].title;
+}
+function buildProgress(){
+  progressEl.innerHTML='';
+  deck.forEach((_,i)=>{ const d=document.createElement('div'); d.className='dot'; d.id='dot'+i; progressEl.appendChild(d); });
+}
+function ensureDot(i){
+  if(!document.getElementById('dot'+i)){ const d=document.createElement('div'); d.className='dot redo'; d.id='dot'+i; progressEl.appendChild(d); }
+}
+function updateHUD(){
+  scoreVal.textContent = totalScore;
+  [...livesEl.children].forEach((el,i)=> el.classList.toggle('lost', i>=lives));
+}
+function showFeedback(good, text){
+  feedbackEl.textContent = text;
+  feedbackEl.className = 'feedback show ' + (good?'good':'bad');
+  setTimeout(()=>feedbackEl.classList.remove('show'), 1400);
+}
+
+function openModal(html){ modalBody.innerHTML = html; modalBackdrop.classList.add('show'); }
+function closeModal(){ modalBackdrop.classList.remove('show'); }
+
+function cheatSheetHTML(isIntro){
+  const keys = STAGE_KEYS[currentStage];
+  const rows = keys.map(k=>{
+    const info = STAGE_INFO_MAP[currentStage][k];
+    const swatchStyle = currentStage==='segregation'
+      ? `background:${info.main};color:${info.iconColor}`
+      : `background:${info.color}22;color:${info.color}`;
+    return `<div class="chart-row"><div class="chart-swatch" style="${swatchStyle}">${info.icon}</div>
+      <div class="chart-text"><b>${info.name}</b><span>${info.sub}</span><div class="chart-detail">${info.detail}</div></div></div>`;
+  }).join('');
+  return `<h3>${STAGE_META[currentStage].title} — chart</h3>
+    <div class="modal-sub">${isIntro ? `Quick look before you start (${currentDifficulty} difficulty).` : `Peeking mid-round costs ${PEEK_PENALTY[currentDifficulty]} points.`}</div>
+    ${rows}
+    <button class="btn" id="modalCloseBtn">${isIntro ? 'Start level' : 'Back to it'}</button>`;
+}
+function openCheatSheet(isIntro){
+  if(!isIntro){
+    timerPaused = true;
+    if(!overlay.classList.contains('show') && !locked){
+      const p = PEEK_PENALTY[currentDifficulty];
+      totalScore = Math.max(0, totalScore-p); flashScore(-p); updateHUD();
+    }
+  }
+  openModal(cheatSheetHTML(isIntro));
+  document.getElementById('modalCloseBtn').onclick = ()=>{
+    closeModal();
+    if(isIntro){ spawnItem(); } else { timerPaused=false; lastFrame=performance.now(); }
+  };
+}
+document.getElementById('cheatBtn').addEventListener('click', ()=>{ if(!overlay.classList.contains('show')) openCheatSheet(false); });
+
+function reviewHTML(){
+  const missed = [...missedMap.values()];
+  if(missed.length===0){
+    return `<h3>Review</h3><div class="modal-sub">Mistakes from this level</div><div class="empty-note">No outstanding mistakes — everything was corrected. 🎉</div><button class="btn" id="modalCloseBtn">Close</button>`;
+  }
+  const rows = missed.map(m => `<div class="miss-row"><div class="miss-emoji">${m.emoji}</div>
+    <div class="miss-text"><b>${m.label}</b>
+    <div class="wrong">You put it in: ${m.chosenName || 'nothing — time ran out'}</div>
+    <div class="right">Correct: ${m.correctName}</div>
+    <div class="why">${m.why}</div></div></div>`).join('');
+  return `<h3>Review mistakes</h3><div class="modal-sub">${missed.length} item${missed.length>1?'s':''} still need review</div>${rows}<button class="btn" id="modalCloseBtn">Close</button>`;
+}
+function openReview(){ openModal(reviewHTML()); document.getElementById('modalCloseBtn').onclick = closeModal; }
+
+function startStage(stageKey, difficulty){
+  currentStage = stageKey;
+  currentDifficulty = difficulty || 'medium';
+  TIME_LIMIT = TIME_LIMIT_MAP[currentDifficulty];
+  deck = buildDeck(stageKey, currentDifficulty);
+  idx=0; lives=LIVES_MAP[currentDifficulty]; locked=false; stageCorrect=0;
+  stageMissCount = 0; currentStreak = 0;
+  missedMap = new Map();
+  clearSelection();
+  renderTargets(stageKey);
+  renderLives();
+  updateStageHeader(stageKey);
+  buildProgress();
+  updateHUD();
+  overlay.classList.remove('show');
+  roundStartTime = performance.now();
+  openCheatSheet(true);
+}
+
+function spawnItem(){
+  if(idx >= deck.length){ return endStage(true); }
+  if(lives <= 0){ return endStage(false); }
+  locked=false;
+  clearSelection();
+  if(stage.firstChild && stage.firstChild._abort){ stage.firstChild._abort.abort(); }
+
+  for(let i=0;i<idx;i++){ const d=document.getElementById('dot'+i); if(d) d.className = d.className.includes('redo') ? 'dot done redo' : 'dot done'; }
+  ensureDot(idx);
+  const cur = document.getElementById('dot'+idx);
+  cur.className = cur.className.includes('redo') ? 'dot current redo' : 'dot current';
+  cur.innerHTML='<div class="fill" id="fillBar"></div>';
+
+  const item = deck[idx];
+  stage.innerHTML='';
+  const card = document.createElement('div');
+  card.className='item-card' + (item._requeued ? ' redo-tag' : '');
+  card.innerHTML = `<div class="item-emoji">${item.emoji}</div><div class="item-label">${item.label}</div>`;
+  stage.appendChild(card);
+  attachDrag(card, item);
+
+  remainingMs = TIME_LIMIT;
+  timerPaused = false;
+  lastFrame = performance.now();
+  const fillBar = document.getElementById('fillBar');
+  cancelAnimationFrame(timerRAF);
+  function tick(now){
+    const dt = now-lastFrame; lastFrame = now;
+    if(!timerPaused) remainingMs -= dt;
+    const pct = Math.max(0, remainingMs/TIME_LIMIT);
+    if(fillBar) fillBar.style.width = (pct*100)+'%';
+    if(remainingMs<=0){ if(!locked){ resolve(item,null,true); } return; }
+    timerRAF = requestAnimationFrame(tick);
+  }
+  timerRAF = requestAnimationFrame(tick);
+}
+
+function attachDrag(card, item){
+  let ox=0, oy=0, startX=0, startY=0, dragging=false, moved=false;
+  const controller = new AbortController();
+  const { signal } = controller;
+  card._abort = controller;
+  function resetPosition(){ card.style.position='relative'; card.style.left=''; card.style.top=''; card.style.margin=''; }
+
+  card.addEventListener('pointerdown', (e)=>{
+    if(locked) return;
+    dragging=true; moved=false;
+    try{ card.setPointerCapture(e.pointerId); }catch(err){}
+    const r = card.getBoundingClientRect();
+    startX=e.clientX; startY=e.clientY; ox=r.left; oy=r.top;
+    card.style.position='fixed'; card.style.left=ox+'px'; card.style.top=oy+'px'; card.style.margin='0';
+  }, {signal});
+
+  window.addEventListener('pointermove', (e)=>{
+    if(!dragging) return;
+    const dx=e.clientX-startX, dy=e.clientY-startY;
+    if(!moved && (Math.abs(dx)>6 || Math.abs(dy)>6)){ moved=true; card.classList.add('dragging'); }
+    if(!moved) return;
+    card.style.left=(ox+dx)+'px'; card.style.top=(oy+dy)+'px';
+    getBinEls().forEach(b=>{
+      const br=b.getBoundingClientRect();
+      const inside = e.clientX>=br.left && e.clientX<=br.right && e.clientY>=br.top && e.clientY<=br.bottom;
+      b.classList.toggle('hover', inside);
+    });
+  }, {signal});
+
+  window.addEventListener('pointerup', (e)=>{
+    if(!dragging) return;
+    dragging=false; card.classList.remove('dragging');
+    getBinEls().forEach(b=>b.classList.remove('hover'));
+    if(locked) return;
+    if(moved){
+      let landed=null;
+      getBinEls().forEach(b=>{
+        const br=b.getBoundingClientRect();
+        const inside = e.clientX>=br.left && e.clientX<=br.right && e.clientY>=br.top && e.clientY<=br.bottom;
+        if(inside) landed=b;
+      });
+      if(landed){ clearSelection(); resolve(item, landed.dataset.target, false); }
+      else resetPosition();
+    } else {
+      resetPosition();
+      if(selectedCard===card){ clearSelection(); }
+      else { clearSelection(); selectedCard=card; selectedItem=item; card.classList.add('selected'); }
+    }
+  }, {signal});
+}
+
+binsContainer.addEventListener('click', (e)=>{
+  const binEl = e.target.closest('.bin');
+  if(!binEl || locked || !selectedItem) return;
+  const item = selectedItem;
+  clearSelection();
+  resolve(item, binEl.dataset.target, false);
+});
+
+function resolve(item, chosenTarget, timedOut){
+  if(locked) return;
+  locked=true;
+  cancelAnimationFrame(timerRAF);
+  const correct = !timedOut && chosenTarget===item.target;
+  if(correct){
+    const base = SCORE_MAP[currentDifficulty];
+    totalScore += base; stageCorrect+=1;
+    currentStreak += 1;
+    missedMap.delete(item.label);
+    flashScore(base);
+    if(currentStreak>0 && currentStreak%3===0){
+      totalScore += STREAK_BONUS;
+      setTimeout(()=>flashScore(STREAK_BONUS, 'streak'), 250);
+    }
+    showFeedback(true, "Correct — "+item.why);
+  } else {
+    lives-=1; stageMissCount+=1; currentStreak=0;
+    shakeLives();
+    missedMap.set(item.label, {
+      emoji:item.emoji, label:item.label, why:item.why,
+      correctName: targetName(currentStage, item.target),
+      chosenName: chosenTarget ? targetName(currentStage, chosenTarget) : null
+    });
+    showFeedback(false, (timedOut?"Too slow. ":"Not quite. ")+item.why);
+    if(!item._requeued){ item._requeued = true; deck.push({...item}); }
+  }
+  updateHUD();
+  idx+=1;
+  setTimeout(spawnItem, 900);
+}
+
+function endStage(finished){
+  cancelAnimationFrame(timerRAF);
+  const total = deck.length;
+  const pct = Math.round((stageCorrect/total)*100);
+  stageResults[currentStage] = {correct:stageCorrect, total, finished, pct};
+  if(finished){ completed[currentStage] = true; bestPct[currentStage] = Math.max(bestPct[currentStage], pct); }
+
+  const newBadges = [];
+  if(finished){
+    if(stageMissCount===0 && !earnedBadges.has('perfect')){ earnedBadges.add('perfect'); newBadges.push('perfect'); }
+    const elapsed = performance.now() - roundStartTime;
+    if(elapsed < total*3500 && !earnedBadges.has('speedster')){ earnedBadges.add('speedster'); newBadges.push('speedster'); }
+    if(currentDifficulty==='hard' && !earnedBadges.has('hardmode')){ earnedBadges.add('hardmode'); newBadges.push('hardmode'); }
+    if(STAGE_ORDER.every(s=>completed[s]) && !earnedBadges.has('fullcycle')){ earnedBadges.add('fullcycle'); newBadges.push('fullcycle'); }
+  }
+
+  let grade = pct>=90 ? 'GOLD' : pct>=70 ? 'SILVER' : pct>=50 ? 'BRONZE' : 'RETRY';
+  document.getElementById('gradeVal').textContent = grade;
+
+  const actions = document.getElementById('overlayActions');
+  const teaser = document.getElementById('overlayTeaser');
+  const missCount = missedMap.size;
+  const reviewBtn = missCount ? `<button class="btn btn-ghost" id="btnReview">Review mistakes (${missCount})</button>` : '';
+  const nextIdx = STAGE_ORDER.indexOf(currentStage) + 1;
+  const nextStage = STAGE_ORDER[nextIdx];
+
+  document.getElementById('overlayTitle').textContent = finished ? `${STAGE_META[currentStage].title} complete` : 'Shift ended early';
+  document.getElementById('overlaySub').textContent = `${stageCorrect}/${total} correct · ${pct}% accuracy · score ${totalScore}`;
+  document.getElementById('overlayText').textContent = finished
+    ? "Nice work — every correct match is one less mistake a real ward can't afford."
+    : "Ran out of lives. Review what tripped you up and give it another run.";
+
+  document.getElementById('badgeAnnounce').innerHTML = newBadges.map(b=>{
+    const info = BADGES[b];
+    return `<div class="new-badge">${info.icon} New badge: ${info.name}</div>`;
+  }).join('');
+
+  let html = '';
+  if(finished && nextStage){ html += `<button class="btn" id="btnContinue">Continue → ${STAGE_META[nextStage].title}</button>`; }
+  html += `<button class="btn btn-ghost" id="btnRetry">Retry this level</button>`;
+  html += reviewBtn;
+  html += `<button class="btn btn-ghost" id="btnDash">Back to Dashboard</button>`;
+  actions.innerHTML = html;
+
+  teaser.textContent = finished && nextStage
+    ? `Next up: ${STAGE_META[nextStage].title} — ${STAGE_META[nextStage].blurb}`
+    : (finished && !nextStage ? "All four levels complete — that's the full source-to-disposal pipeline." : "");
+
+  if(document.getElementById('btnContinue')) document.getElementById('btnContinue').onclick = ()=>startStage(nextStage, currentDifficulty);
+  document.getElementById('btnRetry').onclick = ()=>startStage(currentStage, currentDifficulty);
+  if(document.getElementById('btnReview')) document.getElementById('btnReview').onclick = openReview;
+  document.getElementById('btnDash').onclick = ()=>{ renderDashboard(); showView('dashboard'); };
+  overlay.classList.add('show');
+}
+
+/* ================= GESTURE CONTROL (MediaPipe HandLandmarker) ================= */
+let gestureOn = false, handLandmarker = null, gestureStream = null, gestureRAF = null;
+let gestureHoverIdx = -1, gestureHoverStart = 0;
+const DWELL_MS = 900;
+const cvVideo = document.getElementById('cvVideo');
+const cvCanvas = document.getElementById('cvCanvas');
+const cvPanel = document.getElementById('cvPanel');
+const cvZoneBar = document.getElementById('cvZoneBar');
+const cvLabel = document.getElementById('cvLabel');
+
+async function ensureHandLandmarker(){
+  if(handLandmarker) return handLandmarker;
+  cvLabel.textContent = 'loading model…';
+  const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm");
+  const vision = await visionMod.FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+  );
+  handLandmarker = await visionMod.HandLandmarker.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      delegate: "GPU"
+    },
+    runningMode: "VIDEO",
+    numHands: 1
+  });
+  return handLandmarker;
+}
+
+function confirmGesturePlacement(zoneIdx){
+  const keys = STAGE_KEYS[currentStage];
+  const key = keys[zoneIdx];
+  if(!key || locked) return;
+  const item = deck[idx];
+  if(!item) return;
+  resolve(item, key, false);
+}
+
+function gestureLoop(){
+  if(!gestureOn) return;
+  const ctx = cvCanvas.getContext('2d');
+  cvCanvas.width = cvVideo.videoWidth || 150;
+  cvCanvas.height = cvVideo.videoHeight || 112;
+
+  if(cvVideo.readyState >= 2){
+    const results = handLandmarker.detectForVideo(cvVideo, performance.now());
+    ctx.clearRect(0,0,cvCanvas.width,cvCanvas.height);
+    if(results.landmarks && results.landmarks.length){
+      const tip = results.landmarks[0][8]; // index fingertip
+      const mirroredX = 1 - tip.x;
+      const zoneIdx = Math.min(3, Math.floor(mirroredX * 4));
+
+      ctx.fillStyle = '#F2B705';
+      ctx.beginPath();
+      ctx.arc(tip.x*cvCanvas.width, tip.y*cvCanvas.height, 6, 0, Math.PI*2);
+      ctx.fill();
+
+      if(!overlay.classList.contains('show') && !locked){
+        if(zoneIdx !== gestureHoverIdx){ gestureHoverIdx = zoneIdx; gestureHoverStart = performance.now(); }
+        const elapsed = performance.now() - gestureHoverStart;
+        [...cvZoneBar.children].forEach((d,i)=> d.classList.toggle('hit', i===zoneIdx));
+        const keys = STAGE_KEYS[currentStage];
+        const targetName = keys[zoneIdx] ? STAGE_INFO_MAP[currentStage][keys[zoneIdx]].name : '…';
+        cvLabel.textContent = `${targetName} ${Math.min(100, Math.round(elapsed/DWELL_MS*100))}%`;
+        if(elapsed >= DWELL_MS){
+          confirmGesturePlacement(zoneIdx);
+          gestureHoverStart = performance.now() + 100000; // cooldown until zone changes again
+        }
+      }
+    } else {
+      gestureHoverIdx = -1;
+      [...cvZoneBar.children].forEach(d=> d.classList.remove('hit'));
+      cvLabel.textContent = 'show your hand';
+    }
+  }
+  gestureRAF = requestAnimationFrame(gestureLoop);
+}
+
+async function toggleGesture(){
+  const btn = document.getElementById('gestureBtn');
+  if(gestureOn){
+    gestureOn = false;
+    btn.classList.remove('active');
+    cvPanel.classList.remove('on');
+    cancelAnimationFrame(gestureRAF);
+    if(gestureStream){ gestureStream.getTracks().forEach(t=>t.stop()); gestureStream=null; }
+    return;
+  }
+  try{
+    btn.classList.add('active');
+    cvPanel.classList.add('on');
+    cvLabel.textContent = 'requesting camera…';
+    gestureStream = await navigator.mediaDevices.getUserMedia({ video: { width:160, height:120 } });
+    cvVideo.srcObject = gestureStream;
+    await ensureHandLandmarker();
+    gestureOn = true;
+    gestureHoverIdx = -1;
+    gestureLoop();
+  }catch(err){
+    cvLabel.textContent = 'camera/model failed';
+    btn.classList.remove('active');
+    cvPanel.classList.remove('on');
+    console.error('Gesture mode error:', err);
+  }
+}
+document.getElementById('gestureBtn').addEventListener('click', toggleGesture);
+
+/* ================= VOICE CONTROL (Web Speech API) ================= */
+let voiceOn = false, recognition = null;
+const voiceIndicator = document.getElementById('voiceIndicator');
+const voiceTranscriptEl = document.getElementById('voiceTranscript');
+
+const VOICE_SYNONYMS = {
+  yellow:["yellow"], red:["red"], white:["white"], blue:["blue"],
+  incinerator:["incinerator","incinerate","burn"], autoclave:["autoclave","steam"],
+  shred:["shred","encapsulate","shredder"], recycle:["recycle","disinfect"],
+  ot:["operation theatre","theatre","theater","ot"], ward:["ward"], lab:["lab","pathology","laboratory"], pharmacy:["pharmacy"],
+  ash_disposal:["ash","ash disposal"], cbwtf:["cbwtf","transport","common facility"],
+  secure_landfill:["landfill","secure landfill","encapsulated"], recycler:["recycler","recycling","vendor"],
+};
+
+function handleVoiceTranscript(text){
+  voiceTranscriptEl.textContent = `Heard: "${text}"`;
+  if(locked || overlay.classList.contains('show')) return;
+  const keys = STAGE_KEYS[currentStage];
+  const match = keys.find(k => (VOICE_SYNONYMS[k]||[]).some(syn => text.includes(syn)));
+  if(match){
+    const item = deck[idx];
+    if(item) resolve(item, match, false);
+  }
+}
+
+function toggleVoice(){
+  const btn = document.getElementById('voiceBtn');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRec){
+    alert('Voice recognition needs a browser that supports the Web Speech API (Chrome recommended).');
+    return;
+  }
+  if(voiceOn){
+    voiceOn = false;
+    btn.classList.remove('active');
+    voiceIndicator.classList.remove('on');
+    if(recognition) recognition.stop();
+    return;
+  }
+  recognition = new SpeechRec();
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  recognition.lang = 'en-US';
+  recognition.onresult = (e)=>{
+    const transcript = e.results[e.results.length-1][0].transcript.toLowerCase();
+    handleVoiceTranscript(transcript);
+  };
+  recognition.onerror = (e)=>{ console.error('Voice error:', e.error); };
+  recognition.onend = ()=>{ if(voiceOn) recognition.start(); };
+  recognition.start();
+  voiceOn = true;
+  btn.classList.add('active');
+  voiceIndicator.classList.add('on');
+}
+document.getElementById('voiceBtn').addEventListener('click', toggleVoice);
+</script>
+</body>
+</html>
