@@ -11,7 +11,7 @@ based on coursework in Biomedical Waste Management.
 Open `index.html` in any browser, or visit the live GitHub Pages link (add it here once deployed):
 
 ```
-https://<your-username>.github.io/<repo-name>/
+https://dhakshathamylsamy.github.io/BioSort-v3/
 ```
 
 ## What it covers
